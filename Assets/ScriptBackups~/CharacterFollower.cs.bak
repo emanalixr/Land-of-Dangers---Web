@@ -1,0 +1,130 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+
+public class CharacterFollower : MonoBehaviour
+{
+    public Image characterImage;
+    public Sprite boySprite;
+    public Sprite girlSprite;
+
+    [Header("Automatic Movement")]
+    public float spacing = 25f;
+
+    private Vector3 originalScale;
+
+    void Start()
+    {
+        if (characterImage == null)
+        {
+            Debug.LogError("Character Image is not assigned!");
+            return;
+        }
+
+        originalScale = characterImage.rectTransform.localScale;
+
+        UpdateCharacterImage();
+    }
+
+    public void UpdateCharacterImage()
+    {
+        if (characterImage == null)
+            return;
+
+        if (GameData.gender == "Boy")
+        {
+            characterImage.sprite = boySprite;
+        }
+        else if (GameData.gender == "Girl")
+        {
+            characterImage.sprite = girlSprite;
+        }
+
+        if (SceneManager.GetActiveScene().name == "Stage1")
+        {
+            characterImage.rectTransform.localScale = originalScale;
+        }
+    }
+
+    public void MoveBeside(RectTransform place)
+    {
+        if (characterImage == null || place == null)
+            return;
+
+        RectTransform character =
+            characterImage.rectTransform;
+
+        Vector3[] placeCorners = new Vector3[4];
+        Vector3[] characterCorners = new Vector3[4];
+
+        place.GetWorldCorners(placeCorners);
+        character.GetWorldCorners(characterCorners);
+
+        float placeWidth =
+            Vector3.Distance(placeCorners[0], placeCorners[3]);
+
+        float placeHeight =
+            Vector3.Distance(placeCorners[0], placeCorners[1]);
+
+        float characterWidth =
+            Vector3.Distance(characterCorners[0], characterCorners[3]);
+
+        float characterHeight =
+            Vector3.Distance(characterCorners[0], characterCorners[1]);
+
+        Vector3 difference =
+            character.position - place.position;
+
+        float xRatio =
+            Mathf.Abs(difference.x) / (placeWidth / 2f + 1f);
+
+        float yRatio =
+            Mathf.Abs(difference.y) / (placeHeight / 2f + 1f);
+
+        Vector3 newPosition = place.position;
+
+        bool faceRight;
+
+        if (xRatio >= yRatio)
+        {
+            float side = difference.x >= 0 ? 1f : -1f;
+
+            newPosition.x += side *
+                (placeWidth / 2f + characterWidth / 2f + spacing);
+
+            faceRight = side < 0;
+        }
+        else
+        {
+            float side = difference.y >= 0 ? 1f : -1f;
+
+            newPosition.y += side *
+                (placeHeight / 2f + characterHeight / 2f + spacing);
+
+            faceRight = difference.x <= 0;
+        }
+
+        character.position = newPosition;
+
+         
+        if (GameData.gender == "Girl" &&
+            SceneManager.GetActiveScene().name != "Stage1")
+        {
+            Vector3 scale = originalScale;
+
+            scale.x = Mathf.Abs(originalScale.x) *
+                (faceRight ? -1f : 1f);
+
+            character.localScale = scale;
+        }
+        else if (GameData.gender == "Boy")
+        {
+            Vector3 scale = originalScale;
+
+            scale.x = Mathf.Abs(originalScale.x) *
+                (faceRight ? 1f : -1f);
+
+            character.localScale = scale;
+        }
+    }
+}

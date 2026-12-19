@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Your Lucky Number - Project Design Document</title>
+<style>
+@page { size: Letter; margin: 0; }
+body { margin: 0; font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #111; }
+.page { width: 8.5in; height: 11in; box-sizing: border-box; padding: 0.55in 0.85in 0.4in 0.85in; page-break-after: always; position: relative; }
+.page:last-child { page-break-after: auto; }
+h1 { font-family: "Bahnschrift", "Segoe UI", sans-serif; font-weight: 700; font-size: 30px; margin: 10px 0 0 0; }
+h2 { font-family: "Bahnschrift", "Segoe UI", sans-serif; color: #4a86e8; font-size: 21px; margin: 22px 0 10px 0; }
+.who { position: absolute; right: 0.95in; top: 0.5in; border: 1.5px solid #bbb; padding: 4px 10px; text-align: right; width: 1.85in; font-size: 13px; }
+.who i { color: #999; }
+.sec { display: flex; margin-bottom: 12px; }
+.side { background: #f1f1f1; width: 1.05in; flex: none; padding: 8px 10px; font-weight: 600; font-size: 13.5px; }
+.side .n { color: #6aa84f; font-size: 16px; font-weight: 700; display: block; margin-bottom: 4px; }
+.body { flex: 1; padding: 0 0 4px 8px; }
+.row { display: flex; gap: 10px; margin-bottom: 4px; }
+.cell { flex: 1; display: flex; flex-direction: column; }
+.lbl { font-size: 13px; margin: 2px 0 2px 0; }
+.box { border: 1.5px solid #bbb; padding: 4px 7px; font-style: italic; color: #555; font-size: 12px; min-height: 20px; line-height: 1.3; }
+.inline { display: flex; }
+.inline .box { flex: 1; }
+.fixed { border: 1.5px solid #bbb; border-left: none; padding: 4px 7px; font-size: 13px; white-space: nowrap; display: flex; align-items: center; }
+.big { min-height: 44px; }
+.other .box { min-height: 60px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+td.ms { background: #f1f1f1; width: 0.95in; text-align: right; font-weight: 700; padding: 10px 12px; font-size: 14px; }
+td.d { padding: 4px 10px; }
+td.d .box { font-size: 12px; }
+td.due { width: 1.05in; padding-left: 8px; }
+td.due .box { font-style: italic; color: #111; text-align: center; }
+th { color: #6aa84f; text-align: left; font-size: 15px; padding: 0 10px; }
+.sketch { border: 1.5px solid #bbb; background: #f1f1f1; padding: 10px; }
+.sketch img { width: 100%; display: block; margin-bottom: 8px; border: 1px solid #ccc; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cap { font-size: 11px; color: #555; font-style: italic; margin: -4px 0 6px 0; }
+</style></head>
+<body>
+
+<div class="page">
+  <h1>Project Design Document</h1>
+  <div class="who"><i>12/07/2026</i><br>Your Lucky Number</div>
+  <h2>Project Concept</h2>
+
+  <div class="sec"><div class="side"><span class="n">1</span>Player<br>Control</div><div class="body">
+    <div class="row">
+      <div class="cell"><div class="lbl">You control a</div><div class="box">Child (a Boy or a Girl you choose)</div></div>
+      <div class="cell"><div class="lbl">in this</div><div class="inline"><div class="box">Top-down, turn-based 2D grid puzzle</div><div class="fixed">game</div></div></div>
+    </div>
+    <div class="row">
+      <div class="cell"><div class="lbl">where</div><div class="box">Arrow keys / WASD (Space = wait, R = retry), the on-screen arrow buttons, or clicking a tile</div></div>
+      <div class="cell"><div class="lbl">makes the player</div><div class="box">Move one tile at a time - and every step (or wait) moves time forward by one tick</div></div>
+    </div>
+  </div></div>
+
+  <div class="sec"><div class="side"><span class="n">2</span>Basic<br>Gameplay</div><div class="body">
+    <div class="row">
+      <div class="cell" style="flex:1.25"><div class="lbl">During the game,</div><div class="inline"><div class="box">Lions, fire floors, gates, a lucky switch &amp; memory shards</div><div class="fixed">appear</div></div></div>
+      <div class="cell"><div class="lbl">from</div><div class="box">8 time rooms: the bedroom, fire hallway, lion garden, the sea and the night room</div></div>
+    </div>
+    <div class="lbl">and the goal of the game is to</div>
+    <div class="box">Reach the exit gate of every room without being caught by a lion or burned by fire, and discover why time stopped</div>
+  </div></div>
+
+  <div class="sec"><div class="side"><span class="n">3</span>Sound<br>&amp; Effects</div><div class="body">
+    <div class="row">
+      <div class="cell"><div class="lbl">There will be sound effects</div><div class="box big">A clock "tick / tock" on every step, a roar when a lion catches you, a fire burst, a switch click, a shard chime, a rewind sweep - and sudden silence when time stops</div></div>
+      <div class="cell"><div class="lbl">and particle effects</div><div class="box big">A ripple ring on every step, a red flash + screen shake when you lose, a gold flash at the exit, and a blue "frozen time" colour when you stand still</div></div>
+    </div>
+    <div class="lbl">[<i>optional</i>] There will also be</div>
+    <div class="box">Music that only plays while time moves: it pauses the instant you stop and goes on from the same place when you step again</div>
+  </div></div>
+
+  <div class="sec"><div class="side"><span class="n">4</span>Gameplay<br>Mechanics</div><div class="body">
+    <div class="row">
+      <div class="cell"><div class="lbl">As the game progresses,</div><div class="box big">Each room adds a new time rule: a watching lion, fire cycles, the lucky switch, a plate the lion opens, a double-speed lion, then all of them together</div></div>
+      <div class="cell"><div class="lbl">making it</div><div class="box big">Harder to plan - you must count ticks and predict where every lion and fire will be before you move</div></div>
+    </div>
+    <div class="lbl">[<i>optional</i>] There will also be</div>
+    <div class="box">"Next step" shadows of each lion and countdown numbers on the fire floors, so planning beats reflexes</div>
+  </div></div>
+
+  <div class="sec"><div class="side"><span class="n">5</span>User<br>Interface</div><div class="body">
+    <div class="row">
+      <div class="cell" style="flex:0.8"><div class="lbl">The</div><div class="box">Tick counter &amp; the 10-number clock</div></div>
+      <div class="cell" style="flex:0.8"><div class="lbl">will</div><div class="box">Advance by one</div></div>
+      <div class="cell" style="flex:1.4"><div class="lbl">whenever</div><div class="box">The player takes a step or waits (bumping a wall does not move time)</div></div>
+    </div>
+    <div class="row">
+      <div class="cell"><div class="lbl">At the start of the game, the title</div><div class="inline"><div class="box">Your Lucky Number</div><div class="fixed">will appear</div></div></div>
+      <div class="cell"><div class="lbl">and the game will end when</div><div class="box">You open the heart of the clock in the Final Room (if you lose, time rewinds and the room restarts)</div></div>
+    </div>
+  </div></div>
+
+  <div class="sec other"><div class="side"><span class="n">6</span>Other<br>Features</div><div class="body">
+    <div class="box">The lucky number (1-10) chosen at the start controls the lucky switch: it works only when the clock shows YOUR number. 3 memory shards in the Final Room tell the story of why time stopped. Stars at the end depend on how many times you had to rewind time.</div>
+  </div></div>
+</div>
+
+<div class="page">
+  <h2 style="margin-top:6px">Project Timeline</h2>
+  <table>
+    <tr><th>Milestone</th><th>Description</th><th>Due</th></tr>
+    <tr><td class="ms">#1</td><td class="d"><div class="box">- Main Menu, Boy / Girl selection and lucky number (1-10) scenes, with one persistent character</div></td><td class="due"><div class="box">Done</div></td></tr>
+    <tr><td class="ms">#2</td><td class="d"><div class="box">- Grid rooms: the player moves one tile per step and cannot walk through walls<br>- Every step = one tick of the clock; standing still freezes time</div></td><td class="due"><div class="box">Done</div></td></tr>
+    <tr><td class="ms">#3</td><td class="d"><div class="box">- Lions move one (or two) tiles per tick; fire floors burn on a cycle<br>- Lucky switch, pressure plate and gates; touching a lion or fire rewinds the room</div></td><td class="due"><div class="box">Done</div></td></tr>
+    <tr><td class="ms">#4</td><td class="d"><div class="box">- 8 rooms built with the game's art (bedroom, fire hallway, lion garden, sea, night room); every room checked solvable for all lucky numbers</div></td><td class="due"><div class="box">Done</div></td></tr>
+    <tr><td class="ms">#5</td><td class="d"><div class="box">- Story panels, memory shards, final secret and the Final Result screen with stars and the journey</div></td><td class="due"><div class="box">Done</div></td></tr>
+    <tr><td class="ms">#6</td><td class="d"><div class="box">- Clock tick sounds, silence when time stops, rewind effect, ripples, flashes and music for each place</div></td><td class="due"><div class="box">Done</div></td></tr>
+    <tr><td class="ms">Backlog</td><td class="d"><div class="box">- WebGL build for itch.io<br>- More rooms and a "best ticks" score for each room</div></td><td class="due"><div class="box">Next</div></td></tr>
+  </table>
+</div>
+
+<div class="page">
+  <h2 style="margin-top:6px">Project Sketch</h2>
+  <div class="sketch">
+    <img src="Boy_Room2_moving.png">
+    <div class="cap">Room 2 - The Watcher: the lion and its red "next step" shadow move one tile for every step you take.</div>
+    <div class="grid2">
+      <div><img src="Boy_Room3_frozen.png"><div class="cap">Room 3 - The Trap: time stopped (blue); numbers show ticks until each fire changes.</div></div>
+      <div><img src="Girl_Room8_moving.png"><div class="cap">Final Room: collect 3 memory shards, avoid two lions and fire, open the clock's heart.</div></div>
+    </div>
+  </div>
+</div>
+
+</body></html>

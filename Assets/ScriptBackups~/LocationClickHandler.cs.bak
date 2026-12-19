@@ -1,0 +1,22 @@
+using UnityEngine;
+
+public class LocationClickHandler : MonoBehaviour
+{
+    public CharacterFollower character;
+
+    public bool moveCharacter = true;
+
+    public void HandleClick()
+    {
+        if (!moveCharacter || character == null)
+            return;
+
+        RectTransform place =
+            GetComponent<RectTransform>();
+
+        if (place != null)
+        {
+            character.MoveBeside(place);
+        }
+    }
+}

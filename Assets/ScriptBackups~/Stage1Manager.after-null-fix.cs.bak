@@ -1,0 +1,184 @@
+﻿using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using UnityEngine.SceneManagement;
+
+public class Stage1Manager : MonoBehaviour
+{
+    [Header("Chests")]
+    public Button[] chestButtons;
+    public TMP_Text[] chestNumbers;
+
+    [Header("Chest Messages")]
+    public TMP_Text chest1Message;
+    public TMP_Text chest2Message;
+
+    [Header("Exit Buttons")]
+    public Button doorButton;
+    public Button windowButton;
+
+    [Header("Game Message")]
+    public TMP_Text messageText;
+
+    [Header("Scene Names")]
+    public string doorScene = "Stage2";
+    public string windowScene = "Stage3";
+
+    private int luckyNumber;
+    private int correctChest;
+    private bool chestOpened = false;
+
+    void Start()
+    {
+        luckyNumber = PlayerPrefs.GetInt("LuckyNumber", 0);
+
+        if (luckyNumber < 1 || luckyNumber > 10)
+        {
+            ShowMessage("Error! Lucky number not found.");
+            return;
+        }
+
+        // Generate another random number
+        int otherNumber = Random.Range(1, 11);
+
+        while (otherNumber == luckyNumber)
+        {
+            otherNumber = Random.Range(1, 11);
+        }
+
+        // Randomly choose the correct chest
+        correctChest = Random.Range(0, 2);
+
+        if (correctChest == 0)
+        {
+            chestNumbers[0].text = luckyNumber.ToString();
+            chestNumbers[1].text = otherNumber.ToString();
+        }
+        else
+        {
+            chestNumbers[0].text = otherNumber.ToString();
+            chestNumbers[1].text = luckyNumber.ToString();
+        }
+
+        // Show both chests
+        chestButtons[0].gameObject.SetActive(true);
+        chestButtons[1].gameObject.SetActive(true);
+
+        chestButtons[0].interactable = true;
+        chestButtons[1].interactable = true;
+
+        // Clear chest messages
+        chest1Message.text = "";
+        chest2Message.text = "";
+
+        // Hide exit buttons
+        doorButton.gameObject.SetActive(false);
+        windowButton.gameObject.SetActive(false);
+
+        ShowMessage("Find the chest with your lucky number!");
+    }
+
+    // Writes to messageText only if it is assigned in the Inspector.
+    // An empty "Message Text" field caused the NullReferenceException at this line.
+    void ShowMessage(string text)
+    {
+        if (messageText != null)
+        {
+            messageText.text = text;
+        }
+        else
+        {
+            Debug.Log(text);
+        }
+    }
+
+    public void OpenChest(int chestIndex)
+    {
+        if (chestOpened) return;
+
+        // Wrong chest
+        if (chestIndex != correctChest)
+        {
+            if (chestIndex == 0)
+            {
+                chest1Message.text = "Wrong! Try Again.";
+            }
+            else
+            {
+                chest2Message.text = "Wrong! Try Again.";
+            }
+
+            return;
+        }
+
+        // Correct chest
+        chestOpened = true;
+
+        chest1Message.text = "";
+        chest2Message.text = "";
+
+        // Hide the wrong chest
+        int wrongChest = 1 - correctChest;
+        chestButtons[wrongChest].gameObject.SetActive(false);
+
+        chestButtons[correctChest].interactable = false;
+
+        // Random reward
+        int reward = Random.Range(0, 2);
+
+        if (reward == 0)
+        {
+            PlayerPrefs.SetInt("Room1Key", 1);
+            PlayerPrefs.SetInt("Room1Exit", 2);
+
+            if (correctChest == 0)
+            {
+                chest1Message.text =
+                    "Congratulations! You got the Door Key! Click the door to open it.";
+            }
+            else
+            {
+                chest2Message.text =
+                    "Congratulations! You got the Door Key! Click the door to open it.";
+            }
+
+            doorButton.gameObject.SetActive(true);
+        }
+        else
+        {
+            PlayerPrefs.SetInt("Room1Key", 2);
+            PlayerPrefs.SetInt("Room1Exit", 3);
+
+            if (correctChest == 0)
+            {
+                chest1Message.text =
+                    "Congratulations! You got the Window Lock Key! Click the window to open it.";
+            }
+            else
+            {
+                chest2Message.text =
+                    "Congratulations! You got the Window Lock Key! Click the window to open it.";
+            }
+
+            windowButton.gameObject.SetActive(true);
+        }
+
+        PlayerPrefs.Save();
+    }
+
+    public void OpenDoor()
+    {
+        if (PlayerPrefs.GetInt("Room1Exit", 0) == 2)
+        {
+            SceneManager.LoadScene(doorScene);
+        }
+    }
+
+    public void OpenWindow()
+    {
+        if (PlayerPrefs.GetInt("Room1Exit", 0) == 3)
+        {
+            SceneManager.LoadScene(windowScene);
+        }
+    }
+}
